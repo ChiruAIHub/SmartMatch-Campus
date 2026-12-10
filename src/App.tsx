@@ -82,19 +82,25 @@ export default function App() {
     matchId: string | null;
   } | null>(null);
 
-  useEffect(() => {
+  const loadConfig = useCallback(() => {
+    setConfig(null);
     getPublicConfig()
       .then((cfg) => setConfig({ ...cfg, backendReachable: true }))
-      .catch(() =>
+      .catch((err) =>
         setConfig({
           supabaseConfigured: false,
           geminiConfigured: false,
           schemaTables: ['profiles', 'items', 'matches', 'recoveries', 'notifications'],
           storageBucket: 'item-images',
           backendReachable: false,
+          configError: err instanceof Error ? err.message : 'Network error reaching /api/config',
         }),
       );
   }, []);
+
+  useEffect(() => {
+    loadConfig();
+  }, [loadConfig]);
 
   const loadWorkspaceData = useCallback(async () => {
     if (!profile) return;
@@ -220,7 +226,7 @@ export default function App() {
   }
 
   if (!profile) {
-    return <AuthScreen config={config} onAuthenticated={setProfile} />;
+    return <AuthScreen config={config} onAuthenticated={setProfile} onRetryConfig={loadConfig} />;
   }
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;

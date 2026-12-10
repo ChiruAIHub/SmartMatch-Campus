@@ -1,5 +1,5 @@
 import { GoogleGenAI, Type } from '@google/genai';
-import type { ItemReport } from '../src/types';
+import type { ItemReport } from '../src/types.ts';
 
 export interface CandidateMatchResult {
   candidate_id: string;

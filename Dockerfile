@@ -16,4 +16,4 @@ ENV PORT=8080
 EXPOSE 8080
 
 # Start Express + static dist server
-CMD ["npx", "tsx", "server.ts"]
+CMD ["node", "server.ts"]

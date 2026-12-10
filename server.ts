@@ -2,9 +2,8 @@ import 'dotenv/config';
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
-import { createServer as createViteServer } from 'vite';
 import { z } from 'zod';
-import { evaluateCandidateMatches, isGeminiConfigured } from './server/geminiMatcher';
+import { evaluateCandidateMatches, isGeminiConfigured } from './server/geminiMatcher.ts';
 import {
   type AuthenticatedRequest,
   ensureProfileForUser,
@@ -12,8 +11,8 @@ import {
   getSupabaseAuthClient,
   isSupabaseConfigured,
   requireAuth,
-} from './server/supabase';
-import { ITEM_CATEGORIES, type ItemReport } from './src/types';
+} from './server/supabase.ts';
+import { ITEM_CATEGORIES, type ItemReport } from './src/types.ts';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -1130,6 +1129,7 @@ app.post('/api/notifications/read-all', requireAuth, async (req: AuthenticatedRe
 
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

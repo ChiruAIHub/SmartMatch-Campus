@@ -6,9 +6,10 @@ import type { Profile, PublicConfig } from '../types';
 interface AuthScreenProps {
   config: PublicConfig | null;
   onAuthenticated: (profile: Profile) => void;
+  onRetryConfig?: () => void;
 }
 
-export function AuthScreen({ config, onAuthenticated }: AuthScreenProps) {
+export function AuthScreen({ config, onAuthenticated, onRetryConfig }: AuthScreenProps) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -118,20 +119,37 @@ export function AuthScreen({ config, onAuthenticated }: AuthScreenProps) {
               <span>Checking backend configuration...</span>
             </div>
           ) : config.backendReachable === false ? (
-            <div className="bg-red-50 border border-red-200 rounded-xl p-5 space-y-2">
+            <div className="bg-red-50 border border-red-200 rounded-xl p-5 space-y-3">
               <div className="flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-red-700 shrink-0 mt-0.5" />
-                <div>
+                <div className="min-w-0 flex-1">
                   <h2 className="font-display text-sm font-semibold text-red-950">
                     Backend Server Not Reachable
                   </h2>
                   <p className="text-xs text-red-900 mt-1 leading-relaxed">
-                    Could not reach <code className="font-mono bg-red-100 px-1 py-0.5 rounded">/api/config</code>.
-                    This app requires the Express server (<code className="font-mono bg-red-100 px-1 py-0.5 rounded">npm run dev</code>{' '}
-                    or <code className="font-mono bg-red-100 px-1 py-0.5 rounded">npm start</code>), not static-only Vite preview or GitHub Pages.
+                    Could not reach the Express API from{' '}
+                    <code className="font-mono bg-red-100 px-1 py-0.5 rounded break-all">
+                      {typeof window !== 'undefined' ? window.location.origin : ''}
+                    </code>
+                    . This app requires the Node/Express server (<code className="font-mono bg-red-100 px-1 py-0.5 rounded">npm run dev</code>{' '}
+                    or Cloud Run <code className="font-mono bg-red-100 px-1 py-0.5 rounded">npm start</code>), not static hosting like GitHub Pages.
                   </p>
+                  {config.configError && (
+                    <p className="text-[11px] font-mono text-red-800 mt-2 break-all">
+                      Detail: {config.configError}
+                    </p>
+                  )}
                 </div>
               </div>
+              {onRetryConfig && (
+                <button
+                  type="button"
+                  onClick={onRetryConfig}
+                  className="rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-800 hover:bg-red-100 cursor-pointer"
+                >
+                  Retry Connection
+                </button>
+              )}
             </div>
           ) : !supabaseReady ? (
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 space-y-3">

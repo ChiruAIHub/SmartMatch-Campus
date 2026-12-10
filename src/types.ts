@@ -130,4 +130,5 @@ export interface PublicConfig {
   storageBucket: string;
   missingEnvVars?: string[];
   backendReachable?: boolean;
+  configError?: string;
 }

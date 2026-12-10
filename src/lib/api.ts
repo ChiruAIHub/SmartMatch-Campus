@@ -36,6 +36,17 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
     headers,
   });
 
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    const textPreview = await response.text().catch(() => '');
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} from ${url}`);
+    }
+    throw new Error(
+      `Expected JSON from ${url}, got ${contentType || 'non-JSON'} (${textPreview.slice(0, 60).replace(/\s+/g, ' ')})`,
+    );
+  }
+
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     const message =
