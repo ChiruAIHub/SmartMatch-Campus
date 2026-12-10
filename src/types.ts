@@ -128,4 +128,6 @@ export interface PublicConfig {
   geminiConfigured: boolean;
   schemaTables: string[];
   storageBucket: string;
+  missingEnvVars?: string[];
+  backendReachable?: boolean;
 }

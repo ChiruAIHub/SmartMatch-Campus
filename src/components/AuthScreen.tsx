@@ -117,6 +117,22 @@ export function AuthScreen({ config, onAuthenticated }: AuthScreenProps) {
               <Loader2 className="w-4 h-4 animate-spin text-blue-700" />
               <span>Checking backend configuration...</span>
             </div>
+          ) : config.backendReachable === false ? (
+            <div className="bg-red-50 border border-red-200 rounded-xl p-5 space-y-2">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-red-700 shrink-0 mt-0.5" />
+                <div>
+                  <h2 className="font-display text-sm font-semibold text-red-950">
+                    Backend Server Not Reachable
+                  </h2>
+                  <p className="text-xs text-red-900 mt-1 leading-relaxed">
+                    Could not reach <code className="font-mono bg-red-100 px-1 py-0.5 rounded">/api/config</code>.
+                    This app requires the Express server (<code className="font-mono bg-red-100 px-1 py-0.5 rounded">npm run dev</code>{' '}
+                    or <code className="font-mono bg-red-100 px-1 py-0.5 rounded">npm start</code>), not static-only Vite preview or GitHub Pages.
+                  </p>
+                </div>
+              </div>
+            </div>
           ) : !supabaseReady ? (
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 space-y-3">
               <div className="flex items-start gap-3">
@@ -126,20 +142,9 @@ export function AuthScreen({ config, onAuthenticated }: AuthScreenProps) {
                     Supabase Configuration Required
                   </h2>
                   <p className="text-xs text-amber-900 mt-1 leading-relaxed">
-                    To enable real student login, database persistence, and image uploads, set{' '}
-                    <code className="font-mono bg-amber-100 px-1 py-0.5 rounded">SUPABASE_URL</code>,{' '}
-                    <code className="font-mono bg-amber-100 px-1 py-0.5 rounded">
-                      SUPABASE_ANON_KEY
-                    </code>
-                    , and{' '}
-                    <code className="font-mono bg-amber-100 px-1 py-0.5 rounded">
-                      SUPABASE_SERVICE_ROLE_KEY
-                    </code>{' '}
-                    in Settings &rarr; Secrets and run{' '}
-                    <code className="font-mono bg-amber-100 px-1 py-0.5 rounded">
-                      supabase/schema.sql
-                    </code>{' '}
-                    in Supabase SQL Editor.
+                    Add missing server environment variables ({(config.missingEnvVars ?? ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY']).join(', ')}) in{' '}
+                    <code className="font-mono bg-amber-100 px-1 py-0.5 rounded">.env</code> (local),{' '}
+                    <strong>Settings &rarr; Secrets</strong> (AI Studio), or Cloud Run service variables, then restart the server.
                   </p>
                 </div>
               </div>

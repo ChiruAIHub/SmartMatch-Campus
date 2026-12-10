@@ -84,13 +84,14 @@ export default function App() {
 
   useEffect(() => {
     getPublicConfig()
-      .then(setConfig)
+      .then((cfg) => setConfig({ ...cfg, backendReachable: true }))
       .catch(() =>
         setConfig({
           supabaseConfigured: false,
           geminiConfigured: false,
           schemaTables: ['profiles', 'items', 'matches', 'recoveries', 'notifications'],
           storageBucket: 'item-images',
+          backendReachable: false,
         }),
       );
   }, []);

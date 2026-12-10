@@ -34,11 +34,19 @@ app.get('/api/health', (_req, res) => {
 
 // Safe public configuration status (never exposes secret keys)
 app.get('/api/config', (_req, res) => {
+  const missingEnvVars: string[] = [];
+  if (!process.env.SUPABASE_URL?.trim()) missingEnvVars.push('SUPABASE_URL');
+  if (!process.env.SUPABASE_ANON_KEY?.trim()) missingEnvVars.push('SUPABASE_ANON_KEY');
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) missingEnvVars.push('SUPABASE_SERVICE_ROLE_KEY');
+  if (!isGeminiConfigured()) missingEnvVars.push('GEMINI_API_KEY');
+
   res.json({
     supabaseConfigured: isSupabaseConfigured(),
     geminiConfigured: isGeminiConfigured(),
     schemaTables: ['profiles', 'items', 'matches', 'recoveries', 'notifications'],
     storageBucket: 'item-images',
+    missingEnvVars,
+    backendReachable: true,
   });
 });
 
